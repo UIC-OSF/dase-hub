@@ -299,7 +299,7 @@ const EditMetricPage: FC<{ objective: Objective; metric: Metric; defaultName: st
                                 <label for="also_on">Also show on another tab — optional</label>
                                 <select id="also_on" name="also_on">
                                     <option value="">No, only in this card</option>
-                                    {(['title-ii', 'service', 'equalify', 'ai-leaders'] as TabId[]).filter(tab => tab !== ownTab).map(tab => (
+                                    {(['title-ii', 'service', 'equalify', 'ai-leaders', 'challenges'] as TabId[]).filter(tab => tab !== ownTab).map(tab => (
                                         <option value={tab} selected={metric.alsoOn === tab}>{TAB_LABELS[tab]}</option>
                                     ))}
                                 </select>

@@ -280,7 +280,7 @@ export const HomePage: FC = () => {
                         </div>
                         <h3>ADA Title II Dashboard</h3>
                         <p>
-                            Where UIC stands on the ADA Title II requirement: pages scanned, issues fixed on rescanned sites, PDF pages converted, and course content accessibility over time.
+                            Where UIC stands on the ADA Title II requirement: pages scanned, issues fixed on sites we've scanned more than once, PDF pages converted, and course content accessibility over time.
                         </p>
                         <span class="product-link">View the dashboard &rarr;</span>
                     </a>
@@ -290,7 +290,7 @@ export const HomePage: FC = () => {
                         </div>
                         <h3>Metrics</h3>
                         <p>
-                            Our work beyond Title II, in three tabs: Engagement (training, consultation, outreach), Solutions (Equalify and PDF scanning), and AI Leaders.
+                            Our work beyond Title II, in four tabs: Engagement (training, consultation, outreach), Solutions (website and PDF scanning), AI Leaders, and Challenges (multimedia accessibility).
                         </p>
                         <span class="product-link">View metrics &rarr;</span>
                     </a>

@@ -53,7 +53,7 @@ export interface Metric {
  * Key Results is split into tabs. Every objective (card) belongs to one; the
  * special 'highlights' objective renders as stat tiles above the tabs.
  */
-export type TabId = 'highlights' | 'title-ii' | 'service' | 'equalify' | 'ai-leaders';
+export type TabId = 'highlights' | 'title-ii' | 'service' | 'equalify' | 'ai-leaders' | 'challenges';
 
 export const TAB_LABELS: Record<TabId, string> = {
     'highlights': 'Highlights (above the tabs)',
@@ -61,6 +61,7 @@ export const TAB_LABELS: Record<TabId, string> = {
     'service': 'Engagement',
     'equalify': 'Solutions',
     'ai-leaders': 'AI Leaders',
+    'challenges': 'Challenges',
 };
 
 export const isTabId = (value: string): value is TabId => Object.prototype.hasOwnProperty.call(TAB_LABELS, value);
@@ -158,8 +159,8 @@ export const SOURCE_DEFINITIONS: Record<string, string> = {
     'equalify:pages_scanned_30d': "Web pages and PDFs checked for accessibility issues by Equalify's scanners in the last 30 days (WCAG rules for pages, PDF/UA for documents).",
     'equalify:html_scanned_30d': "Web pages checked against WCAG rules by Equalify's scanners in the last 30 days.",
     'equalify:pages_passing_share': 'Share of monitored pages and documents with no issues detected by automated checks. Automated checks find roughly half of real issues, so this is not a conformance score.',
-    'equalify:rescan_fixed_share': 'Across sites scanned more than once with the same pages, the share of issues from the first scan that automated scans no longer find. Based on automated checks, not a manual review of each fix.',
-    'equalify:issues_resolved': 'Detected issues that are no longer found on sites rescanned with the identical set of pages (first scan compared with latest). No longer detected, not confirmed fixed.',
+    'equalify:rescan_fixed_share': 'A rescanned site is one Equalify has scanned more than once on the same set of pages. This is the share of the issues found in those sites\' first scans that their latest scans no longer find. Based on automated checks, not a manual review of each fix.',
+    'equalify:issues_resolved': 'A rescanned site is one Equalify has scanned more than once on the identical set of pages. An issue counts as fixed when the site\'s first scan found it and its latest scan no longer does. No longer detected, not confirmed fixed.',
     'equalify:pages_per_day_30d': 'Average web pages and PDFs scanned per day over the last 30 days.',
     'equalify:rescan_delta_pct': 'Change in detected issues from first to latest scan, across sites rescanned with the identical set of pages. Detected, not confirmed fixed.',
     'reflow:documents_processed': 'PDFs converted to accessible, tagged output by Equalify Iris (a 40-page PDF counts once).',

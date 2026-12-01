@@ -197,7 +197,42 @@ const styles = `
 .kr-detail-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px 20px; margin: 12px 0 4px; }
 .kr-detail-metrics .kr-metric { margin: 0; }
 .kr-wide-body .kr-trend { margin: 0; }
-.kr-wide-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 24px; align-content: start; }
+/* auto-fill, not auto-fit: a card with one or two metrics keeps them at column width instead of stretching */
+.kr-wide-metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px 24px; align-content: start; }
+
+/* Challenges tab: caption status of UIC's YouTube videos */
+.kr-cap-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 36px; align-items: start; }
+@media (max-width: 900px) { .kr-cap-pair { grid-template-columns: minmax(0, 1fr); } }
+.kr-cap-pair h4 { font-size: 15px; font-weight: 700; color: #001e62; margin: 0 0 10px; }
+.kr-cap-pair h4 span { font-weight: 400; color: #4b5563; }
+.kr-cap-stack { display: grid; gap: 18px; }
+.kr-cap-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; flex-wrap: wrap; }
+.kr-cap-pct { font-size: 34px; font-weight: 800; line-height: 1.1; color: #001e62; font-variant-numeric: tabular-nums; }
+.kr-cap-of { font-size: 14px; color: #4b5563; }
+.kr-cap-bar { display: flex; gap: 2px; height: 12px; margin: 0 0 12px; }
+.kr-cap-bar span { display: block; height: 100%; min-width: 2px; border-radius: 2px; }
+.kr-cap-none { background: #C8102E; }
+.kr-cap-asr { background: #d97706; }
+.kr-cap-ok { background: #2e7d32; }
+.kr-cap-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 14px; color: #1f2937; }
+.kr-cap-legend li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 3.2em; gap: 8px; align-items: center; }
+.kr-cap-sw { width: 12px; height: 12px; border-radius: 2px; }
+.kr-cap-count { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.kr-cap-share { color: #4b5563; font-variant-numeric: tabular-nums; text-align: right; }
+.kr-cap-grid table { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.kr-cap-grid caption { text-align: left; font-size: 13px; font-weight: 600; color: #1f2937; padding: 0 4px 6px; }
+.kr-cap-grid thead th { font-weight: 500; color: #4b5563; text-align: center; padding: 2px 4px; white-space: nowrap; }
+.kr-cap-grid thead th:first-child, .kr-cap-grid tbody th { text-align: left; font-weight: 500; color: #1f2937; padding: 2px 8px 2px 4px; }
+.kr-cap-grid td { text-align: center; padding: 7px 4px; border-radius: 4px; color: #1f2937; background: #f3f4f6; min-width: 3.2em; }
+.kr-cap-grid td.kr-risk-1 { background: #fef2f2; }
+.kr-cap-grid td.kr-risk-2 { background: #fee2e2; }
+.kr-cap-grid td.kr-risk-3 { background: #fecaca; }
+.kr-cap-grid td.kr-risk-4 { background: #fca5a5; }
+.kr-cap-grid td.kr-risk-5 { background: #f87171; font-weight: 700; }
+.kr-cap-key { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: #4b5563; margin: 8px 4px 0; }
+.kr-cap-key i { display: inline-block; width: 22px; height: 10px; border-radius: 2px; }
+.kr-cap-notes { margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid #e2e8f0; display: grid; gap: 6px; }
+.kr-cap-notes p { margin: 0; }
 .kr-wide-metrics .kr-metric { margin: 0; }
 @media (max-width: 900px) { .kr-wide-body { grid-template-columns: minmax(0, 1fr); } }
 /* Ranked "top" lists: rank first, no progress bars */
@@ -384,7 +419,7 @@ const WebAddressesChart: FC = () => {
  * and course content scores (details: by file type). The first comes from the Equalify sync's
  * monthly series; until a sync has produced it, the metrics show on their own.
  */
-const TitleIICharts: FC<{ metrics: any; resolved?: SeriesPoint[] }> = ({ metrics, resolved }) => {
+const TitleIICharts: FC<{ metrics: any; resolved?: SeriesPoint[]; rescanned?: number }> = ({ metrics, resolved, rescanned }) => {
     // The graph starts in March 2026, when regular rescans began; earlier months had almost nothing to compare
     const issues = monthlyPoints((resolved || []).filter(point => point.at >= ISSUES_GRAPH_START));
     // Both graphs start in March 2026 so they cover the same months; the details table keeps January and February
@@ -395,9 +430,9 @@ const TitleIICharts: FC<{ metrics: any; resolved?: SeriesPoint[] }> = ({ metrics
         <>
             {issues.length >= 2 ? (
                 <TrendChart label="Issues fixed on rescanned sites" badge={`${firstIssue.month} – ${lastIssue.month} ${lastIssue.year}`}
-                    note="Cumulative: issues automated scans no longer find on sites rescanned with the same pages · Equalify" points={issues}
+                    note={`Rescanned sites are the ${rescanned ? `${fmt(rescanned)} ` : ''}UIC site audits that Equalify has scanned more than once on the same set of pages. An issue counts as fixed when a site's first scan found it and its latest scan no longer does. Cumulative · Equalify`} points={issues}
                     format={fmt} compact={thousands}
-                    ariaLabel={`Issues fixed on rescanned sites, cumulative by month: ${fmt(firstIssue.value)} in ${firstIssue.month} ${firstIssue.year}, rising to ${fmt(lastIssue.value)} in ${lastIssue.month} ${lastIssue.year}.`}>
+                    ariaLabel={`Issues fixed on rescanned sites (sites scanned more than once), cumulative by month: ${fmt(firstIssue.value)} in ${firstIssue.month} ${firstIssue.year}, rising to ${fmt(lastIssue.value)} in ${lastIssue.month} ${lastIssue.year}.`}>
                     <p class="kr-def">{SOURCE_DEFINITIONS['equalify:issues_resolved']} The count is net, so it can dip in a month when new issues appear.</p>
                     <div class="kr-detail-metrics">{metrics}</div>
                     <table>
@@ -427,6 +462,144 @@ const TitleIICharts: FC<{ metrics: any; resolved?: SeriesPoint[] }> = ({ metrics
         </>
     );
 };
+
+// ---------- Challenges tab: multimedia accessibility ----------
+// Caption status of UIC's YouTube videos, from the Echo Labs compliance scanner (dash.el.ai). Entered by hand on
+// Dec 1, 2026 from the scanner's screenshots, after Michael Fu removed the non-UIC channels and rescanned.
+// To update: replace the counts (one per views band, in VIEW_BANDS order) and the risk levels. A risk level is the
+// scanner's own cell shading, 0 (none) to 5 (highest); "No issues" cells are never shaded.
+const VIEW_BANDS = ['0–1K', '1K–10K', '10K–50K', '50K–100K', '100K+'];
+const CAPTION_SOURCE = 'Echo Labs caption scan · Reported Dec 1, 2026';
+interface CaptionScan { name: string; note?: string; none: number[]; asr: number[]; ok: number[]; riskNone: number[]; riskAsr: number[] }
+const CAPTIONS_ALL: CaptionScan = {
+    name: 'All UIC YouTube channels',
+    none: [2537, 652, 72, 6, 6], asr: [12564, 1442, 154, 24, 13], ok: [2270, 461, 43, 10, 11],
+    riskNone: [2, 4, 3, 1, 4], riskAsr: [4, 5, 5, 3, 5],
+};
+const CAPTIONS_BY_CHANNEL: CaptionScan[] = [
+    {
+        name: 'thisisUIC', note: "UIC's main channel",
+        none: [43, 14, 0, 1, 0], asr: [367, 42, 3, 0, 0], ok: [216, 35, 2, 0, 0],
+        riskNone: [2, 4, 0, 5, 0], riskAsr: [3, 5, 3, 0, 0],
+    },
+    {
+        name: 'UIC Flames',
+        none: [358, 35, 1, 0, 0], asr: [1569, 59, 3, 1, 0], ok: [2, 0, 0, 0, 0],
+        riskNone: [3, 3, 1, 0, 0], riskAsr: [5, 3, 1, 2, 0],
+    },
+];
+
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+/** A share as a whole percent, except that a small non-zero share never rounds down to 0%. */
+const share = (part: number, whole: number) => {
+    const value = whole > 0 ? (part / whole) * 100 : 0;
+    return value > 0 && value < 1 ? `${value.toFixed(1)}%` : `${Math.round(value)}%`;
+};
+
+/** Headline share, a thin split bar, and the three counts that the bar's colours stand for. */
+const CaptionSummary: FC<{ scan: CaptionScan }> = ({ scan }) => {
+    const parts = [
+        { cls: 'kr-cap-none', label: 'No captions', count: sum(scan.none) },
+        { cls: 'kr-cap-asr', label: 'Automatic captions only', count: sum(scan.asr) },
+        { cls: 'kr-cap-ok', label: 'Compliant', count: sum(scan.ok) },
+    ];
+    const total = sum(parts.map(part => part.count));
+    return (
+        <div>
+            <p class="kr-cap-head">
+                <span class="kr-cap-pct">{share(parts[2].count, total)}</span>
+                <span class="kr-cap-of">compliant: {fmt(parts[2].count)} of {fmt(total)} videos</span>
+            </p>
+            <div class="kr-cap-bar" aria-hidden="true">
+                {parts.filter(part => part.count > 0).map(part => (
+                    <span class={part.cls} style={`flex:${part.count} 1 0;`} title={`${part.label}: ${fmt(part.count)} videos (${share(part.count, total)})`}></span>
+                ))}
+            </div>
+            <ul class="kr-cap-legend">
+                {parts.map(part => (
+                    <li>
+                        <span class={`kr-cap-sw ${part.cls}`} aria-hidden="true"></span>
+                        <span>{part.label}</span>
+                        <span class="kr-cap-count">{fmt(part.count)}</span>
+                        <span class="kr-cap-share">{share(part.count, total)}</span>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+};
+
+/** Videos by caption status and views. Shading repeats the scanner's risk rating and is also given as text for screen readers. */
+const RiskGrid: FC<{ scan: CaptionScan }> = ({ scan }) => {
+    const rows = [
+        { label: 'No captions', counts: scan.none, risk: scan.riskNone },
+        { label: 'Automatic captions only', counts: scan.asr, risk: scan.riskAsr },
+        { label: 'Compliant', counts: scan.ok, risk: [0, 0, 0, 0, 0] },
+    ];
+    return (
+        <div class="kr-cap-grid">
+            <div class="kr-table-scroll">
+                <table>
+                    <caption>{scan.name}: videos by caption status and views per video</caption>
+                    <thead>
+                        <tr><th scope="col">Views</th>{VIEW_BANDS.map(band => <th scope="col">{band}</th>)}</tr>
+                    </thead>
+                    <tbody>
+                        {rows.map(row => (
+                            <tr>
+                                <th scope="row">{row.label}</th>
+                                {row.counts.map((count, i) => (
+                                    <td class={row.risk[i] ? `kr-risk-${row.risk[i]}` : undefined}>
+                                        {fmt(count)}{row.risk[i] ? <span class="kr-sr"> (risk {row.risk[i]} of 5)</span> : null}
+                                    </td>
+                                ))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+            <p class="kr-cap-key" aria-hidden="true">
+                Lower risk
+                {[1, 2, 3, 4, 5].map(level => <i class={`kr-risk-${level}`} style={`background:${['#fef2f2', '#fee2e2', '#fecaca', '#fca5a5', '#f87171'][level - 1]};`}></i>)}
+                Higher risk
+            </p>
+        </div>
+    );
+};
+
+/** The Challenges tab's own cards. Cards added to the tab on /admin follow these. */
+const CaptionCards: FC = () => (
+    <>
+        <article class="kr-card kr-card-wide" id="card-captions-all" tabindex={-1}>
+            <h3>Video Captions: All UIC YouTube Channels</h3>
+            <p class="kr-dates">{CAPTION_SOURCE}</p>
+            <div class="kr-cap-pair">
+                <CaptionSummary scan={CAPTIONS_ALL} />
+                <RiskGrid scan={CAPTIONS_ALL} />
+            </div>
+            <div class="kr-cap-notes">
+                <p class="kr-def"><strong>Automatic captions only:</strong> the video has just the captions YouTube generates by speech recognition (ASR). Nobody has checked them, and they are often inaccurate, so they don't count as compliant.</p>
+                <p class="kr-def"><strong>Compliant:</strong> the video has captions beyond the automatic ones.</p>
+                <p class="kr-def"><strong>Risk:</strong> the scanner's rating for each group of videos. It weighs the caption problem against how widely the videos are watched, so a few heavily viewed videos can outrank many rarely viewed ones.</p>
+            </div>
+        </article>
+        <article class="kr-card kr-card-wide" id="card-captions-channels" tabindex={-1}>
+            <h3>Video Captions: Two of UIC's Channels</h3>
+            <p class="kr-dates">{CAPTION_SOURCE}</p>
+            <div class="kr-cap-pair">
+                {CAPTIONS_BY_CHANNEL.map(scan => (
+                    <section class="kr-cap-stack">
+                        <div>
+                            <h4>{scan.name}{scan.note ? <span> · {scan.note}</span> : null}</h4>
+                            <CaptionSummary scan={scan} />
+                        </div>
+                        <RiskGrid scan={scan} />
+                    </section>
+                ))}
+            </div>
+        </article>
+    </>
+);
 
 // ADA Title II compliance date for public entities serving 50,000+ people (DOJ interim final rule, Apr 2026)
 const TITLE_II_DEADLINE = { iso: '2027-04-26', label: 'April 26, 2027' };
@@ -518,13 +691,13 @@ const RankedList: FC<{ metrics: Metric[] }> = ({ metrics }) => {
     );
 };
 
-const ObjectiveCard: FC<{ objective: Objective; series?: Record<string, SeriesPoint[]> }> = ({ objective, series }) => {
+const ObjectiveCard: FC<{ objective: Objective; series?: Record<string, SeriesPoint[]>; stats?: Record<string, number> }> = ({ objective, series, stats }) => {
     const metrics = isRanked(objective)
         ? [<RankedList metrics={objective.metrics} />]
         : objective.metrics.map(metric => <MetricRow metric={metric} />);
     const wide = isWide(objective);
     // The Title II card leads with its two graphs; its metrics sit under the first one, behind "See more details"
-    const charts = objective.id === 'title-ii' ? <TitleIICharts metrics={metrics} resolved={series?.issues_resolved} /> : null;
+    const charts = objective.id === 'title-ii' ? <TitleIICharts metrics={metrics} resolved={series?.issues_resolved} rescanned={stats?.rescan_audits} /> : null;
     // Equalify Scanning leads with the reach graph
     const lead = objective.id === 'equalify-scanning' ? <WebAddressesChart /> : null;
     return (
@@ -567,6 +740,10 @@ const PANELS: { id: PanelTab; hash: string; aliases?: string[]; description: str
     {
         id: 'ai-leaders', hash: 'ai-leaders', relatedTitle: 'Related AI Leaders Work',
         description: 'A free, open-source micro-credential in AI literacy and leadership, run by the UIC Open Source Fund.',
+    },
+    {
+        id: 'challenges', hash: 'challenges', relatedTitle: 'Related Challenges',
+        description: "Where the largest accessibility gaps remain. First: multimedia accessibility, starting with captions on UIC's YouTube videos.",
     },
 ];
 
@@ -643,8 +820,11 @@ const TABS_SCRIPT = `(function () {
 const TACTICAL_OBJECTIVES: { slug: string; title: string; cards: string[] }[] = [
     { slug: 'engagement', title: 'Build Accessibility Awareness and Capacity', cards: ['accessibility-training-education', 'consultation-evaluation', 'digital-resources-engagement'] },
     { slug: 'audit', title: 'Audit & Remediate UIC Digital Assets for ADA Title II Compliance', cards: ['equalify-scanning', 'equalify-reflow', 'equalify-usage'] },
-    { slug: 'ai', title: 'Champion AI Innovation & Open Source', cards: ['ai-leaders'] },
+    { slug: 'ai', title: 'Champion AI Innovation & Open Source', cards: ['ai-leaders', 'ai-leaders-cohort-2'] },
 ];
+
+/** The period the tactical objectives cover, shown in their heading (Jemma, Dec 1, 2026). */
+const OBJECTIVES_PERIOD = '2026–2027';
 
 /** Objective slugs a card belongs to, for the "#objective-…" links that highlight every card of an objective. */
 const objectivesOf = (cardId: string) => TACTICAL_OBJECTIVES.filter(o => o.cards.includes(cardId)).map(o => o.slug).join(' ');
@@ -658,7 +838,7 @@ const TacticalObjectives: FC<{ objectives: Objective[]; view: 'title-ii' | 'metr
     const single = items.length === 1;
     return (
         <section class="kr-objectives" aria-labelledby="kr-objectives-h">
-            <h2 id="kr-objectives-h">{single ? 'Tactical Objective' : 'Tactical Objectives'}</h2>
+            <h2 id="kr-objectives-h">{single ? 'Tactical Objective' : 'Tactical Objectives'} {OBJECTIVES_PERIOD}</h2>
             <ol class={single ? 'kr-objectives-single' : items.length <= 4 ? 'kr-objectives-short' : undefined}>
                 {items.map(({ item, card }) => <li>{card ? <a href={`#objective-${item.slug}`}>{item.title}</a> : item.title}</li>)}
             </ol>
@@ -669,15 +849,15 @@ const TacticalObjectives: FC<{ objectives: Objective[]; view: 'title-ii' | 'metr
 /**
  * Two pages share this layout:
  *   'title-ii' — Key Results: the ADA Title II work (one section, no tabs)
- *   'metrics'  — Metrics (was "OKRA" until Nov 23, 2026): the team's work beyond Title II (Engagement and Solutions tabs, plus the Highlights tiles)
+ *   'metrics'  — Metrics (was "OKRA" until Nov 23, 2026): the team's work beyond Title II (Engagement, Solutions, AI Leaders and Challenges tabs, plus the Highlights tiles)
  */
 type View = 'title-ii' | 'metrics';
 const VIEWS: Record<View, { title: string; intro: string; panels: PanelTab[] }> = {
     'title-ii': { title: 'ADA Title II Dashboard', intro: "UIC's progress toward ADA Title II digital accessibility compliance, and the numbers behind it.", panels: ['title-ii'] },
-    'metrics': { title: 'Metrics', intro: "The UIC Digital Accessibility team's objectives and key results beyond ADA Title II: engagement across campus and the solutions the team builds.", panels: ['service', 'equalify', 'ai-leaders'] },
+    'metrics': { title: 'Metrics', intro: "The UIC Digital Accessibility team's objectives and key results beyond ADA Title II: engagement across campus, the solutions the team builds, and the challenges still ahead.", panels: ['service', 'equalify', 'ai-leaders', 'challenges'] },
 };
 
-export const KeyResultsPage: FC<{ objectives: Objective[]; series?: Record<string, SeriesPoint[]>; view?: View }> = ({ objectives, series, view = 'title-ii' }) => {
+export const KeyResultsPage: FC<{ objectives: Objective[]; series?: Record<string, SeriesPoint[]>; stats?: Record<string, number>; view?: View }> = ({ objectives, series, stats, view = 'title-ii' }) => {
     const page = VIEWS[view];
     const user = getCurrentUser();
     const highlights = objectives.find(o => tabOf(o) === 'highlights');
@@ -693,7 +873,8 @@ export const KeyResultsPage: FC<{ objectives: Objective[]; series?: Record<strin
         related: objectives
             .filter(o => tabOf(o) !== panel.id && tabOf(o) !== 'highlights')
             .flatMap(o => o.metrics.filter(m => m.alsoOn === panel.id).map(metric => ({ metric, from: o.title }))),
-    })).filter(section => section.cards.length > 0 || section.related.length > 0);
+        // The Challenges tab has built-in cards (CaptionCards), so it shows even with no cards of its own in the table
+    })).filter(section => section.cards.length > 0 || section.related.length > 0 || section.id === 'challenges');
 
     return (
         <Layout title={page.title} styles={styles} user={user}>
@@ -721,9 +902,10 @@ export const KeyResultsPage: FC<{ objectives: Objective[]; series?: Record<strin
                             <h2 id={`kr-h-${section.hash}`}>{section.label}</h2>
                             <p class="kr-panel-desc">{section.description}</p>
                             <div class="kr-grid">
+                                {section.id === 'challenges' && <CaptionCards />}
                                 {section.cards.map(objective => objective.showsRelated
                                     ? ((objective.metrics.length > 0 || section.related.length > 0) && <RelatedCard title={objective.title} subtitle={renderSubtitle(objective.subtitle)} own={objective.metrics} related={section.related} />)
-                                    : <ObjectiveCard objective={objective} series={series} />)}
+                                    : <ObjectiveCard objective={objective} series={series} stats={stats} />)}
                                 {/* No placed "related" card on this tab: add one at the end so flagged metrics still show */}
                                 {section.related.length > 0 && !section.cards.some(o => o.showsRelated) && (
                                     <RelatedCard title={section.relatedTitle} subtitle="Also shown in their own cards on other tabs" related={section.related} />
@@ -749,5 +931,5 @@ export const KeyResultsPage: FC<{ objectives: Objective[]; series?: Record<strin
 export async function keyResultsHandler(c: Context) {
     const [objectives, equalify] = await Promise.all([getOrSeedObjectives(), getIntegration('equalify')]);
     const view: View = c.req.path.replace(/\/$/, '') === '/metrics' ? 'metrics' : 'title-ii';
-    return c.html(<KeyResultsPage objectives={visibleObjectives(objectives)} series={equalify?.series} view={view} />);
+    return c.html(<KeyResultsPage objectives={visibleObjectives(objectives)} series={equalify?.series} stats={equalify?.lastStats} view={view} />);
 }

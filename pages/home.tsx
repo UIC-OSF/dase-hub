@@ -321,7 +321,7 @@ export const HomePage: FC = () => {
                         <h3>Testimonials</h3>
                         <p>
                             What partners across the university say about the team&rsquo;s training,
-                            consultation, and resources.
+                            consultation, and resources, and what AI Leaders graduates say about the program.
                         </p>
                         <span class="product-link">Read the testimonials &rarr;</span>
                     </a>

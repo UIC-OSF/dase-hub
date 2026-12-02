@@ -6,7 +6,8 @@ import { PROJECTS, RACI_MEMBERS, RACI_FULL_TIME, RACI_HIDE_INFORMED, RACI_ACTIVI
 // Project Portfolio and RACI pages, migrated from Jemma's prototype site.
 // Content lives in utils/teamData.ts.
 
-const LAST_UPDATED = 'November 23, 2026';
+const PORTFOLIO_UPDATED = 'December 1, 2026';
+const RACI_UPDATED = 'November 23, 2026';
 
 const styles = `
 .tm-container { max-width: 1200px; margin: 0 auto; padding: 40px 24px 64px; }
@@ -100,7 +101,7 @@ export const PortfolioPage: FC = () => (
                     </article>
                 ))}
             </div>
-            <p class="tm-updated">Last updated: {LAST_UPDATED}</p>
+            <p class="tm-updated">Last updated: {PORTFOLIO_UPDATED}</p>
         </div>
     </Layout>
 );
@@ -146,7 +147,7 @@ export const RaciPage: FC = () => (
                     </article>
                 ))}
             </div>
-            <p class="tm-updated">Last updated: {LAST_UPDATED}</p>
+            <p class="tm-updated">Last updated: {RACI_UPDATED}</p>
         </div>
     </Layout>
 );
@@ -212,7 +213,7 @@ export const TestimonialsPage: FC = () => {
             <div class="tm-container">
                 <h1>Testimonials</h1>
                 <p class="tm-intro">
-                    What partners across the university say about working with the Digital Accessibility team.
+                    What partners across the university say about working with the Digital Accessibility team, and what AI Leaders graduates say about the program.
                 </p>
                 {categories.map(cat => (
                     <section>

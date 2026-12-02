@@ -93,6 +93,26 @@ async function fetchCoreStats(): Promise<Stats> {
         redPdfs = red.redPdfs.aggregate.count;
     }
 
+    // Deleting an audit in Equalify leaves its url rows behind, so the plain PDF count is a running total of
+    // everything ever added. This second count keeps only PDFs whose audit still exists. Optional: if it fails,
+    // the metric keeps its last value.
+    const active: Stats = {};
+    try {
+        const auditIds = (await graphqlAll<{ id: string }>(
+            `query ($limit: Int!, $offset: Int!) { audits(limit: $limit, offset: $offset, order_by: { id: asc }) { id } }`, 'audits',
+        )).map(a => a.id);
+        const current = await graphql(
+            `query ($ids: [uuid!]) {
+                pdfs: urls_aggregate(where: { type: { _eq: "pdf" }, audit_id: { _in: $ids } }) { aggregate { count } }
+            }`,
+            { ids: auditIds },
+        );
+        active.scanned_pdfs_active = current.pdfs.aggregate.count;
+        active.scanned_pdfs_active_fill = pct(current.pdfs.aggregate.count, counts.pdfs.aggregate.count);
+    } catch (err: any) {
+        console.warn('equalify sync: PDFs in active audits unavailable:', err?.message);
+    }
+
     return {
         scanned_urls: counts.urls.aggregate.count,
         scanned_pdfs: counts.pdfs.aggregate.count,
@@ -100,6 +120,7 @@ async function fetchCoreStats(): Promise<Stats> {
         scanned_pdfs_red: redPdfs,
         audits_total: counts.audits.aggregate.count,
         active_users: counts.activeUsers.aggregate.count,
+        ...active,
     };
 }
 

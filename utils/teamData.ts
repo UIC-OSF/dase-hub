@@ -8,7 +8,8 @@ export interface Project { title: string; tags: string[]; description: string; i
 // Names, order and tags are Jemma's (Nov 12, 2026). "Equalify Platform Integration and Training" combines the
 // former "Equalify Transition and Training" and "Equalify Integration" cards. Tags are listed alphabetically.
 // Scope doc, Nov 23, 2026: teams list full-time members only; Helen's edits renamed the Title II card, rewrote
-// Partnership and Outreach, and added "Accessibility Evaluation and Exception Review" (its tags and team are a best guess).
+// Partnership and Outreach, and added "Accessibility Evaluation and Exception Review". On Dec 1, 2026 Helen replaced that card
+// with two of her own: "Accessibility Evaluation" and "ICT Accessibility Exception Review" (her tags, bullets and teams).
 export const PROJECT_TAGS = ['Compliance', 'Cost reduction', 'Engineering', 'Flagship', 'Ongoing', 'Partnership', 'Services', 'Sustainability'] as const;
 export type ProjectTag = typeof PROJECT_TAGS[number];
 
@@ -74,24 +75,42 @@ export const PROJECTS: Project[] = [
         ]
     },
     {
-        "title": "Accessibility Evaluation and Exception Review",
+        "title": "Accessibility Evaluation",
         "tags": [
             "Compliance",
             "Ongoing",
             "Services"
         ],
-        "description": "Upon request, evaluating UIC-developed applications and third-party platforms and applications adopted for campus-wide use. Reviewing accessibility documentation and providing guidance to support accessibility assessments and exception decisions.",
+        "description": "Upon request, evaluating the accessibility of online applications, documents, media content, and other digital content, and providing guidance to support accessibility remediation efforts.",
         "items": [
-            "Accessibility Exception Review and Recommendations",
-            "Document Accessibility Evaluation Guidance",
-            "VPAT/ACR Review and Assessment",
-            "Third-Party Platform and Application Evaluations",
-            "UIC-Developed Application Evaluations"
+            "UIC-Developed Application Evaluations",
+            "UIC Application Evaluation and Third-Party Platform Assessments upon Request",
+            "Document Accessibility Evaluation and Guidance",
+            "Media Accessibility Assessment and Guidance"
         ],
         "team": [
             "Helen Zhou",
-            "Michael Fu",
-            "Jemma Ku"
+            "Michael Fu"
+        ]
+    },
+    {
+        "title": "ICT Accessibility Exception Review",
+        "tags": [
+            "Compliance",
+            "Ongoing",
+            "Partnership",
+            "Services"
+        ],
+        "description": "Reviewing requests to procure ICT products to assess whether they meet accessibility requirements, evaluating due diligence in product selection, considering accessibility barriers, and providing recommendations to ensure equally effective alternative access and support informed decisions throughout the procurement process.",
+        "items": [
+            "VPAT/ACR Review and Assessment",
+            "LTI Review and Assessment",
+            "Accessibility Risk Identification and Recommendations",
+            "Accessibility Exception Review and Decisions"
+        ],
+        "team": [
+            "Jemma Ku",
+            "Helen Zhou"
         ]
     },
     {
@@ -318,7 +337,13 @@ export const TESTIMONIALS: Testimonial[] = [
     { category: "Training & Consultations", quote: "...really good session today. Lots of learning for me. Your team was 100% spot on! The presentation, the answered questions and feedback. All stellar!" },
     { category: "Training & Consultations", quote: "...your team was on fire today. Presentation, instructions, Q&A. You all did an amazing job with excellence, intelligence, and grace! Thank you." },
     { category: "Training & Consultations", quote: "Very informative workshops! Thanks for all your hard work in making this happen + for the training sessions!" },
-    { category: "Training & Consultations", quote: "Thanks so much! I've learned a lot from this training!" },
     { category: "Training & Consultations", quote: "THANK YOU for meeting with me today! The Dean was very impressed with the work done and I gave all the credit to you all!" },
     { category: "Training & Consultations", quote: "...you have guided me over the past few consultations which allowed me to figure it out! I was able to submit my dissertation, and it was approved by the graduate college! Thank you sooo much for your help!" },
+    // AI Leaders: the six Finalist testimonials from the Cohort 1 report (ai-leaders.org/report), added Dec 2026 at Stefin's suggestion
+    { category: "AI Leaders", source: "Cohort 1 Graduate", quote: "I want to thank you so much for creating the AI Leaders Program. I am crying right now because at this conference I have received 3 different potential job offers for a minimum of $120k. I’ve been a year without a job and wouldn’t have been in this room without this opportunity." },
+    { category: "AI Leaders", source: "Cohort 1 Graduate", quote: "Just a random “plato is great” moment: I put in an application for an apprenticeship and they sent me a list of questions from the hiring team. Every question on their list was one we had to work through in these AI Leadership Lessons, so it’s already paying dividends. Thanks for all the hard work!" },
+    { category: "AI Leaders", source: "Cohort 1 Graduate", quote: "Working through the AI Leaders Lessons, I noticed how different plato is compared to ChatGPT or Claude. Plato doesn’t give you an answer, rather it encourages you to discover the answer yourself. It guides you to reflect on your own thoughts and experiences. This is something I really appreciate as someone who is worried about over reliance on AI and letting it do all your thinking for you." },
+    { category: "AI Leaders", source: "Cohort 1 Graduate", quote: "Even though I have experience in discovery and software implementation, I still did not have a structured portfolio, so this program was game-changing for me. Most of my work environments lacked a strong documentation culture, and the impact is that my work had been mostly invisible. I’m now going back to projects I shipped in the past few years to reconstruct that paper trail and create my Digital Portfolio." },
+    { category: "AI Leaders", source: "Cohort 1 Graduate", quote: "I was SUPER excited to get into some more specific, AI related, technical learning. I love that it asked me to use my own example: it made the new learning more relevant and memorable, and actually helped me understand in a way that I can refine my own practice to work smarter in the future. This is an AWESOME lesson and for someone who is not in a technical field, this is vital foundational information." },
+    { category: "AI Leaders", source: "Cohort 1 Graduate", quote: "This Course pushed me to stop treating AI like a magic black box and actually understand what’s happening inside… I traced how the system breaks text into tokens, predicts the next word using probability distributions, processes everything through multiple network layers, and uses attention to focus on what matters. The biggest shift for me was realizing that each token gets generated sequentially, not all at once, which explains why longer responses cost more, take longer, and eat up context window. I will use this understanding to prompt better when I’m building my own personal project." },
 ];

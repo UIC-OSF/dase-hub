@@ -145,7 +145,8 @@ export interface SeriesPoint { at: string; value: number }
 export const SOURCE_DEFINITIONS: Record<string, string> = {
     'equalify:scanned_urls': 'Web addresses (pages and documents) currently tracked in Equalify audits, across all users.',
     'equalify:scanned_html': 'Web pages (HTML) tracked in Equalify audits.',
-    'equalify:scanned_pdfs': 'PDF documents tracked in Equalify audits.',
+    'equalify:scanned_pdfs': 'PDF documents added to Equalify audits to date. This running total includes audits that have since been removed.',
+    'equalify:scanned_pdfs_active': 'PDF documents in audits that exist in Equalify today.',
     'equalify:scanned_pdfs_red': 'PDFs tracked in audits of Red Multisite sites (audits named "RED").',
     'equalify:audits_total': 'Audits (a site or document collection set up for scanning) created in Equalify.',
     'equalify:active_users': 'Distinct UIC accounts that have created at least one audit.',

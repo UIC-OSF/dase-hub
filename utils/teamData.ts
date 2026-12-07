@@ -317,10 +317,10 @@ export const OKRA_OBJECTIVE = {
     owner: 'Matthew Riley',
     keyResults: [
         { title: 'Public websites scanned', metric: 'Improve accessibility of public websites in compliance with ADA Title II. Scanning sites provides actionable information to site owners and content managers.', baseline: '770 sites (original) / 1,121 (current)', target: '1,200 sites', cycle: 'May 2026', percent: 90, owner: 'Jason Maslanka' },
-        { title: 'Remediation training opportunities', metric: 'Provide 120 training opportunities on how to remediate digital content.', baseline: '72 training opportunities', target: '120 trainings by April 2027', cycle: 'Current year', percent: 0, owner: 'Jemma Ku' },
+        { title: 'Accessibility training and consultation sessions', metric: 'Provide 120 training opportunities on digital accessibility.', baseline: '72 training opportunities', target: '120 trainings by April 2027', cycle: 'Current year', percent: 83, owner: 'Jemma Ku' },
         { title: 'Guides, videos and workshops', metric: 'Provide guides, videos, and workshops to demonstrate how to create accessible digital content for teaching and learning.', baseline: '24 workshops offered', target: 'Guides for 50% of teaching and learning applications; 45 workshops by end of 2026; a video and guide library by end of 2027; 50 workshops in 2027', cycle: 'Current year', percent: 25, owner: 'Bryan Libbin' },
         { title: 'Red PDFs remediated', metric: 'Remediate inaccessible PDF documents in the Red website platform.', baseline: '2,775 (57% of 4,895 inaccessible PDFs)', target: '65%', cycle: 'Current year', percent: 87, owner: 'Jason Maslanka' },
-        { title: 'Accessible YouTube videos', metric: 'Make publicly available UIC YouTube videos accessible (24,594 public videos).', baseline: '754 accessible videos', target: '12,000 accessible videos', cycle: 'Current year (of a multi-year effort)', percent: 6, owner: 'Jemma Ku' },
+        { title: 'Accessible YouTube videos', metric: 'Make publicly available UIC YouTube videos accessible (20,265 public videos).', baseline: '754 accessible videos', target: '12,000 accessible videos', cycle: 'Current year (of a multi-year effort)', percent: 6, owner: 'Jemma Ku' },
     ],
 };
 

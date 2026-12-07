@@ -2,6 +2,7 @@ import type { FC } from 'hono/jsx';
 import type { Context } from 'hono';
 import { Layout } from '#src/components/Layout';
 import { getCurrentUser } from '#src/utils/auth';
+import { MetricsSubnav, metricsSubnavStyles } from '#src/components/MetricsSubnav';
 import { getIntegration, SeriesPoint, SOURCE_DEFINITIONS } from '#src/utils/keyResults';
 import { getOrSeedObjectives, visibleObjectives, renderSubtitle, targetProgress, parseDisplayValue, tabOf, isWide, isRanked, TAB_LABELS, Objective, Metric, TabId } from '#src/utils/keyResults';
 
@@ -205,7 +206,7 @@ const styles = `
 @media (max-width: 900px) { .kr-cap-pair { grid-template-columns: minmax(0, 1fr); } }
 .kr-cap-pair h4 { font-size: 15px; font-weight: 700; color: #001e62; margin: 0 0 10px; }
 .kr-cap-pair h4 span { font-weight: 400; color: #4b5563; }
-.kr-cap-stack { display: grid; gap: 18px; }
+.kr-cap-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 .kr-cap-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; flex-wrap: wrap; }
 .kr-cap-pct { font-size: 34px; font-weight: 800; line-height: 1.1; color: #001e62; font-variant-numeric: tabular-nums; }
 .kr-cap-of { font-size: 14px; color: #4b5563; }
@@ -231,6 +232,29 @@ const styles = `
 .kr-cap-grid td.kr-risk-5 { background: #f87171; font-weight: 700; }
 .kr-cap-key { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: #4b5563; margin: 8px 4px 0; }
 .kr-cap-key i { display: inline-block; width: 22px; height: 10px; border-radius: 2px; }
+/* The five views columns need about 400px. Where the grid is narrower than that (phones, narrow windows), the same
+   numbers show turned on their side: one row per views band, one column per caption status. The grid measures its
+   own width, so this follows the space the table really has, not the size of the screen. */
+.kr-cap-grid { container-type: inline-size; }
+.kr-cap-grid .kr-cap-tall { display: none; }
+@container (max-width: 419px) {
+    .kr-cap-grid .kr-cap-wide { display: none; }
+    /* Fixed layout: the views column takes the width set below and the three status columns share the rest equally */
+    .kr-cap-grid .kr-cap-tall { display: table; table-layout: fixed; border-spacing: 3px; }
+    .kr-cap-tall thead th { font-size: 12px; white-space: normal; vertical-align: bottom; line-height: 1.25; padding: 2px 1px 4px; overflow-wrap: break-word; }
+    .kr-cap-tall thead th:first-child, .kr-cap-tall tbody th { width: 68px; font-size: 12px; white-space: normal; padding: 2px 3px 2px 2px; }
+    .kr-cap-tall td { min-width: 0; padding: 8px 2px; }
+}
+/* Smaller phones: a narrower views column (a band such as 50K–100K wraps after its dash) keeps the status headings whole */
+@container (max-width: 270px) {
+    .kr-cap-tall thead th:first-child, .kr-cap-tall tbody th { width: 60px; }
+    .kr-cap-key i { width: 12px; }
+}
+/* 320px screens, or a desktop zoomed to 400%: the status headings break at their soft hyphens */
+@container (max-width: 240px) {
+    .kr-cap-tall thead th:first-child, .kr-cap-tall tbody th { width: 48px; }
+    .kr-cap-key { gap: 4px; }
+}
 .kr-cap-notes { margin: 18px 0 0; padding: 14px 0 0; border-top: 1px solid #e2e8f0; display: grid; gap: 6px; }
 .kr-cap-notes p { margin: 0; }
 .kr-wide-metrics .kr-metric { margin: 0; }
@@ -472,7 +496,7 @@ const VIEW_BANDS = ['0–1K', '1K–10K', '10K–50K', '50K–100K', '100K+'];
 const CAPTION_SOURCE = 'Echo Labs caption scan · Reported Dec 1, 2026';
 interface CaptionScan { name: string; note?: string; none: number[]; asr: number[]; ok: number[]; riskNone: number[]; riskAsr: number[] }
 const CAPTIONS_ALL: CaptionScan = {
-    name: 'All UIC YouTube channels',
+    name: 'UIC YouTube channels',
     none: [2537, 652, 72, 6, 6], asr: [12564, 1442, 154, 24, 13], ok: [2270, 461, 43, 10, 11],
     riskNone: [2, 4, 3, 1, 4], riskAsr: [4, 5, 5, 3, 5],
 };
@@ -532,15 +556,23 @@ const CaptionSummary: FC<{ scan: CaptionScan }> = ({ scan }) => {
 /** Videos by caption status and views. Shading repeats the scanner's risk rating and is also given as text for screen readers. */
 const RiskGrid: FC<{ scan: CaptionScan }> = ({ scan }) => {
     const rows = [
-        { label: 'No captions', counts: scan.none, risk: scan.riskNone },
-        { label: 'Automatic captions only', counts: scan.asr, risk: scan.riskAsr },
-        { label: 'Compliant', counts: scan.ok, risk: [0, 0, 0, 0, 0] },
+        { label: 'No captions', soft: 'No captions', counts: scan.none, risk: scan.riskNone },
+        { label: 'Automatic captions only', soft: 'Auto\u00ADmatic captions only', counts: scan.asr, risk: scan.riskAsr },
+        { label: 'Compliant', soft: 'Com\u00ADpli\u00ADant', counts: scan.ok, risk: [0, 0, 0, 0, 0] },
     ];
+    const cell = (row: typeof rows[number], i: number) => (
+        <td class={row.risk[i] ? `kr-risk-${row.risk[i]}` : undefined}>
+            {fmt(row.counts[i])}{row.risk[i] ? <span class="kr-sr"> (risk {row.risk[i]} of 5)</span> : null}
+        </td>
+    );
+    const caption = `${scan.name}: videos by caption status and views per video`;
     return (
         <div class="kr-cap-grid">
+            {/* The same numbers twice; CSS shows exactly one table (the other is display: none, so screen readers skip it too) */}
             <div class="kr-table-scroll">
-                <table>
-                    <caption>{scan.name}: videos by caption status and views per video</caption>
+                {/* Wide: a column per views band */}
+                <table class="kr-cap-wide">
+                    <caption>{caption}</caption>
                     <thead>
                         <tr><th scope="col">Views</th>{VIEW_BANDS.map(band => <th scope="col">{band}</th>)}</tr>
                     </thead>
@@ -548,11 +580,23 @@ const RiskGrid: FC<{ scan: CaptionScan }> = ({ scan }) => {
                         {rows.map(row => (
                             <tr>
                                 <th scope="row">{row.label}</th>
-                                {row.counts.map((count, i) => (
-                                    <td class={row.risk[i] ? `kr-risk-${row.risk[i]}` : undefined}>
-                                        {fmt(count)}{row.risk[i] ? <span class="kr-sr"> (risk {row.risk[i]} of 5)</span> : null}
-                                    </td>
-                                ))}
+                                {VIEW_BANDS.map((_, i) => cell(row, i))}
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+                {/* Narrow: a row per views band, so it fits a phone */}
+                <table class="kr-cap-tall">
+                    <caption>{caption}</caption>
+                    <thead>
+                        {/* `soft` marks where a heading may break on the narrowest screens; screen readers get the plain label */}
+                        <tr><th scope="col">Views</th>{rows.map(row => <th scope="col"><span aria-hidden="true">{row.soft}</span><span class="kr-sr">{row.label}</span></th>)}</tr>
+                    </thead>
+                    <tbody>
+                        {VIEW_BANDS.map((band, i) => (
+                            <tr>
+                                <th scope="row">{band}</th>
+                                {rows.map(row => cell(row, i))}
                             </tr>
                         ))}
                     </tbody>
@@ -571,7 +615,7 @@ const RiskGrid: FC<{ scan: CaptionScan }> = ({ scan }) => {
 const CaptionCards: FC = () => (
     <>
         <article class="kr-card kr-card-wide" id="card-captions-all" tabindex={-1}>
-            <h3>Video Captions: All UIC YouTube Channels</h3>
+            <h3>Video Captions: UIC YouTube Channels</h3>
             <p class="kr-dates">{CAPTION_SOURCE}</p>
             <div class="kr-cap-pair">
                 <CaptionSummary scan={CAPTIONS_ALL} />
@@ -877,8 +921,9 @@ export const KeyResultsPage: FC<{ objectives: Objective[]; series?: Record<strin
     })).filter(section => section.cards.length > 0 || section.related.length > 0 || section.id === 'challenges');
 
     return (
-        <Layout title={page.title} styles={styles} user={user}>
+        <Layout title={page.title} styles={styles + metricsSubnavStyles} user={user}>
             <div class="kr-container">
+                {view === 'metrics' && <MetricsSubnav current="metrics" />}
                 <h1>{page.title}</h1>
                 <p class="kr-intro">{page.intro}</p>
 

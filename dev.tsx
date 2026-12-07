@@ -9,7 +9,8 @@ import { setEvent } from '#src/utils/event';
 import { feedbackHandler, submitFeatureHandler, voteHandler, deleteFeatureHandler } from '#src/pages/feedback';
 import { homeHandler } from '#src/pages/home';
 import { keyResultsHandler } from '#src/pages/key-results';
-import { PortfolioPage, RaciPage, TestimonialsPage } from '#src/pages/team';
+import { PortfolioPage, RaciPage, OkraPage, TestimonialsPage } from '#src/pages/team';
+import { OBJECTIVE_7_VISIBLE } from '#src/components/MetricsSubnav';
 import { submitStatsHandler, submitStatsUpdateHandler, submitStatsAddHandler, submitStatsEditFormHandler, submitStatsNewFormHandler } from '#src/pages/submit-stats';
 import {
     adminHandler, adminLoginHandler, adminLogoutHandler, adminSyncHandler,
@@ -93,8 +94,9 @@ app.get('/testimonials', (c) => c.html(<TestimonialsPage />));
 app.get('/metrics', keyResultsHandler);
 // The page was called "OKRA" until Nov 23, 2026; browsers keep the #tab part of the link across the redirect.
 app.get('/okra', (c) => c.redirect('/metrics', 302));
-// Hidden Nov 23, 2026. OkraPage still lives in pages/team.tsx; route it here to bring the page back.
-app.get('/objective-7', (c) => c.redirect('/', 302));
+// OKRA Objective 7: shown or hidden by OBJECTIVE_7_VISIBLE (hidden again Dec 3, 2026). While hidden, both addresses forward to Metrics.
+app.get('/metrics/objective-7', (c) => OBJECTIVE_7_VISIBLE ? c.html(<OkraPage />) : c.redirect('/metrics', 302));
+app.get('/objective-7', (c) => c.redirect(OBJECTIVE_7_VISIBLE ? '/metrics/objective-7' : '/metrics', 302));
 app.get('/submit-stats', submitStatsHandler);
 app.get('/submit-stats/edit', submitStatsEditFormHandler);
 app.get('/submit-stats/new', submitStatsNewFormHandler);

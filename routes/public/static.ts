@@ -1,6 +1,7 @@
 // Static files: robots.txt, sitemap.xml, security.txt, humans.txt
 import type { Context } from 'hono';
 import config from '#src/utils/config';
+import { OBJECTIVE_7_VISIBLE } from '#src/components/MetricsSubnav';
 
 // Public site URL (CloudFront / Lambda Function URL). Empty until configured.
 const base = config.siteUrl.replace(/\/$/, '');
@@ -23,6 +24,7 @@ export const sitemap = (c: Context) => {
         { path: '/', priority: '1.0', changefreq: 'daily' },
         { path: '/key-results', priority: '0.9', changefreq: 'daily' },
         { path: '/metrics', priority: '0.9', changefreq: 'daily' },
+        ...(OBJECTIVE_7_VISIBLE ? [{ path: '/metrics/objective-7', priority: '0.6', changefreq: 'monthly' }] : []),
         { path: '/portfolio', priority: '0.6', changefreq: 'monthly' },
         { path: '/raci', priority: '0.6', changefreq: 'monthly' },
         { path: '/testimonials', priority: '0.6', changefreq: 'monthly' },

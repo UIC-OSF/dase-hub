@@ -1,6 +1,7 @@
 import type { FC } from 'hono/jsx';
 import { Layout } from '#src/components/Layout';
 import { getCurrentUser } from '#src/utils/auth';
+import { MetricsSubnav, metricsSubnavStyles } from '#src/components/MetricsSubnav';
 import { PROJECTS, RACI_MEMBERS, RACI_FULL_TIME, RACI_HIDE_INFORMED, RACI_ACTIVITIES, OKRA_OBJECTIVE, TESTIMONIALS } from '#src/utils/teamData';
 
 // Project Portfolio and RACI pages, migrated from Jemma's prototype site.
@@ -153,14 +154,12 @@ export const RaciPage: FC = () => (
 );
 
 export const OkraPage: FC = () => (
-    <Layout title="OKRA Objective 7" styles={styles} user={getCurrentUser()}>
+    <Layout title="OKRA Objective 7" styles={styles + metricsSubnavStyles} user={getCurrentUser()}>
         <div class="tm-container">
+            <MetricsSubnav current="objective-7" />
             <h1>OKRA Objective {OKRA_OBJECTIVE.number}</h1>
             <p class="tm-intro">The campus ADA Title II objective and its key results, as reported in the OKRA submission. Live numbers are on the ADA Title II Dashboard.</p>
-            <section class="tm-objective" aria-labelledby="tm-objective-h">
-                <h2 id="tm-objective-h">Objective {OKRA_OBJECTIVE.number}</h2>
-                <p>{OKRA_OBJECTIVE.statement}</p>
-            </section>
+            {/* The blue objective box and the planning-cycle rows were removed at Jemma's request (Dec 2, 2026); the data is still in OKRA_OBJECTIVE */}
             <h2>Key Results</h2>
             <div class="tm-kr-list">
                 {OKRA_OBJECTIVE.keyResults.map((kr, i) => (
@@ -171,8 +170,6 @@ export const OkraPage: FC = () => (
                             <dl>
                                 <dt>Baseline</dt><dd>{kr.baseline}</dd>
                                 <dt>Target</dt><dd>{kr.target}</dd>
-                                <dt>Planning cycle</dt><dd>{kr.cycle}</dd>
-                                <dt>Owner</dt><dd>{kr.owner}</dd>
                             </dl>
                         </div>
                         <div>

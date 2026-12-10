@@ -135,12 +135,17 @@ function hostOf(url: string): string {
 }
 const isUicHost = (host: string) => host === UIC_DOMAIN || host.endsWith(`.${UIC_DOMAIN}`);
 
-/** Distinct uic.edu hostnames across all tracked URLs, and those in audits scanned within the window. */
+/**
+ * Distinct uic.edu hostnames across all tracked URLs, and those in audits scanned within the window.
+ * Also writes the `uic_urls` monthly series (cumulative uic.edu addresses by month added) for the
+ * Website Scanning card's graph. Like `uic_urls`, it counts every URL row, including rows left behind
+ * by audits that were later removed, so it matches Equalify's own "Total Pages Tracked" method.
+ */
 async function fetchSiteStats(): Promise<Stats> {
     const [urls, recentScans] = await Promise.all([
-        graphqlAll<{ url: string; audit_id: string }>(
+        graphqlAll<{ url: string; audit_id: string; created_at: string | null }>(
             `query ($limit: Int!, $offset: Int!) {
-                urls(limit: $limit, offset: $offset, order_by: { id: asc }) { url audit_id }
+                urls(limit: $limit, offset: $offset, order_by: { id: asc }) { url audit_id created_at }
             }`, 'urls'),
         graphqlAll<{ audit_id: string }>(
             `query ($limit: Int!, $offset: Int!, $since: timestamptz!) {
@@ -152,12 +157,32 @@ async function fetchSiteStats(): Promise<Stats> {
     const allSites = new Set<string>();
     const recentSites = new Set<string>();
     let uicUrls = 0;
-    for (const { url, audit_id } of urls) {
+    const addedByMonth = new Map<string, number>();
+    for (const { url, audit_id, created_at } of urls) {
         const host = hostOf(url);
         if (!isUicHost(host)) continue;
         uicUrls++;
         allSites.add(host);
         if (recentAudits.has(audit_id)) recentSites.add(host);
+        const month = created_at?.slice(0, 7);
+        if (month && /^\d{4}-\d{2}$/.test(month)) addedByMonth.set(month, (addedByMonth.get(month) || 0) + 1);
+    }
+
+    // Cumulative by month, from the first month with a uic.edu address through the current month (months with none added repeat the total)
+    const months = [...addedByMonth.keys()].sort();
+    if (months.length) {
+        const series: SeriesPoint[] = [];
+        const current = new Date().toISOString().slice(0, 7);
+        let [year, month] = months[0].split('-').map(Number);
+        let total = 0;
+        for (;;) {
+            const at = `${year}-${String(month).padStart(2, '0')}`;
+            if (at > current) break;
+            total += addedByMonth.get(at) || 0;
+            series.push({ at, value: total });
+            if (++month > 12) { month = 1; year++; }
+        }
+        freshSeries.uic_urls = series;
     }
     return {
         sites_monitored_30d: recentSites.size,

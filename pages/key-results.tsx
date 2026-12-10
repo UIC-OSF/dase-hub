@@ -312,9 +312,8 @@ const MetricRow: FC<{ metric: Metric; from?: string }> = ({ metric, from }) => (
     </div>
 );
 
-// Monthly snapshot of cumulative uic.edu web addresses tracked in Equalify, computed
-// 2026-10-16 from the urls table (created_at by month). A stopgap for the directors
-// meeting: the sync should write a monthly series next sprint so this stops being hardcoded.
+// Fallback only: the graph now draws from the sync's `uic_urls` monthly series (live since Dec 8, 2026).
+// This Oct 16 snapshot shows only until a sync has written that series.
 const TITLE_II_TREND = {
     label: 'UIC web addresses tracked',
     note: 'Cumulative by month added, Jan–Oct 2026 · Equalify (snapshot Oct 16)',
@@ -421,17 +420,23 @@ const ISSUES_GRAPH_START = '2026-03';
 const pct = (v: number) => `${v.toFixed(1)}%`;
 const thousands = (v: number) => (Math.abs(v) >= 1000 ? `${(v / 1000).toFixed(1)}k` : fmt(v));
 
-/** Reach graph (Equalify Scanning card): uic.edu web addresses tracked, cumulative. */
-const WebAddressesChart: FC = () => {
-    const web = TITLE_II_TREND.points;
+/** Reach graph (Equalify Scanning card): uic.edu web addresses tracked, cumulative. Live from the sync's series, else the Oct 16 snapshot. */
+const WebAddressesChart: FC<{ series?: SeriesPoint[] }> = ({ series }) => {
+    const live = series && series.length >= 2;
+    const web: TrendPoint[] = live ? monthlyPoints(series) : TITLE_II_TREND.points.map(p => ({ ...p, year: 2026 }));
+    const first = web[0], last = web[web.length - 1];
+    const span = first.year === last.year ? `${first.month}–${last.month} ${last.year}` : `${first.month} ${first.year} – ${last.month} ${last.year}`;
+    const note = live
+        ? `Cumulative by month added, ${span} · Live from Equalify · Includes audits since removed`
+        : TITLE_II_TREND.note;
     return (
-        <TrendChart label={TITLE_II_TREND.label} badge={`${Math.round(web[web.length - 1].value / web[0].value)}× since ${web[0].month}`} note={TITLE_II_TREND.note} points={web}
+        <TrendChart label={TITLE_II_TREND.label} badge={`${Math.round(last.value / first.value)}× since ${first.month}`} note={note} points={web}
             format={fmt} compact={thousands}
-            ariaLabel={`${TITLE_II_TREND.label}, cumulative by month: ${fmt(web[0].value)} in ${web[0].month} 2026, rising to ${fmt(web[web.length - 1].value)} in ${web[web.length - 1].month} 2026.`}>
+            ariaLabel={`${TITLE_II_TREND.label}, cumulative by month: ${fmt(first.value)} in ${first.month} ${first.year}, rising to ${fmt(last.value)} in ${last.month} ${last.year}.`}>
             <table>
                 <caption>{TITLE_II_TREND.label}, by month</caption>
                 <tbody>
-                    {web.map(p => <tr><th scope="row">{p.month} 2026</th><td>{fmt(p.value)}</td></tr>)}
+                    {web.map(p => <tr><th scope="row">{p.month} {p.year}</th><td>{fmt(p.value)}</td></tr>)}
                 </tbody>
             </table>
         </TrendChart>
@@ -743,7 +748,7 @@ const ObjectiveCard: FC<{ objective: Objective; series?: Record<string, SeriesPo
     // The Title II card leads with its two graphs; its metrics sit under the first one, behind "See more details"
     const charts = objective.id === 'title-ii' ? <TitleIICharts metrics={metrics} resolved={series?.issues_resolved} rescanned={stats?.rescan_audits} /> : null;
     // Equalify Scanning leads with the reach graph
-    const lead = objective.id === 'equalify-scanning' ? <WebAddressesChart /> : null;
+    const lead = objective.id === 'equalify-scanning' ? <WebAddressesChart series={series?.uic_urls} /> : null;
     return (
         <article class={`kr-card${wide ? ' kr-card-wide' : ''}`} id={`card-${objective.id}`} data-objectives={objectivesOf(objective.id)} tabindex={-1}>
             <h3>{objective.title}{objective.upcoming ? ' (Upcoming)' : ''}</h3>
